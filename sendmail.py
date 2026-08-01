@@ -38,13 +38,17 @@ if __name__ == "__main__":
     MAIL_PASSWORD = os.getenv('MAIL_PASSWORD')
 
     # Read in the message body...
-    if args.msg_file == sys.stdin:
-        # ...from stdin (this is the default)
-        msg = MIMEText(sys.stdin.read())
-    else:
-        # ...from a file (if supplied via the argument --msg_file)
-        with open(args.msg_file, 'rb') as message_file:
-            msg = MIMEText(message_file.read())
+    try:
+        if args.msg_file == sys.stdin:
+            # ...from stdin (this is the default)
+            msg = MIMEText(sys.stdin.read())
+        else:
+            # ...from a file (if supplied via the argument --msg_file)
+            with open(args.msg_file, 'r') as message_file:
+                msg = MIMEText(message_file.read())
+    except OSError as e:
+        print(e)
+        sys.exit(2)
 
     # Set some e-mail headers
     msg['Subject'] = args.mail_subject
@@ -52,17 +56,41 @@ if __name__ == "__main__":
     msg['To'] = args.mail_to
 
     # Send the message (MAIL_PASSOWRD should be retrieved from the environment variable)
-    if args.smtp_port == '465':
-        with smtplib.SMTP_SSL(args.smtp_server, args.smtp_port) as session:
-            session.login(args.username, MAIL_PASSWORD)
-            session.sendmail(args.mail_from, args.mail_to, msg.as_string())
-            session.quit()
-    elif args.smtp_port == '587':
-        with smtplib.SMTP(args.smtp_server, args.smtp_port) as session:
-            session.starttls()
-            session.login(args.username, MAIL_PASSWORD)
-            session.sendmail(args.mail_from, args.mail_to, msg.as_string())
-            session.quit()
+    try:
+        if args.smtp_port == '465':
+            with smtplib.SMTP_SSL(args.smtp_server, args.smtp_port) as session:
+                session.login(args.username, MAIL_PASSWORD)
+                session.sendmail(args.mail_from, args.mail_to, msg.as_string())
+                session.quit()
+        elif args.smtp_port == '587':
+            with smtplib.SMTP(args.smtp_server, args.smtp_port) as session:
+                session.starttls()
+                session.login(args.username, MAIL_PASSWORD)
+                session.sendmail(args.mail_from, args.mail_to, msg.as_string())
+                session.quit()
+        else:
+            Print("ERROR - Invalid port number specified")
+            sys.exit(2)
+    except smtplib.SMTPConnectError as e:
+        print('ERROR - Failed to send email. Connection failed:', e.smtp_code, e.smtp_error)
+        sys.exit(2)
+    except smtplib.SMTPAuthenticationError as e:
+        print('ERROR - Failed to send email. Authentication error:', e.smtp_code, e.smtp_error)
+        sys.exit(2)
+    except smtplib.SMTPSenderRefused as e:
+        print('ERROR - Failed to send email. Sender refused:', e.smtp_code, e.smtp_error)
+        sys.exit(2)
+    except smtplib.SMTPRecipientsRefused as e:
+        print('ERROR - Failed to send email. Recipients refused:', e.smtp_code, e.smtp_error)
+        sys.exit(2)
+    except smtplib.SMTPDataError as e:
+        print('ERROR - Failed to send email. Data reception refused:', e.smtp_code, e.smtp_error)
+        sys.exit(2)
+    except smtplib.SMTPException as e:
+        print('ERROR - Failed to send email:', str(e))
+        sys.exit(2)
+    except Exception as e:
+        print('ERROR - Exception while sending e-mail:', str(e))
+        sys.exit(2)
     else:
-        Print("ERROR - Invalid port number specified")
-        os.exit(2)
+        sys.exit(0)
