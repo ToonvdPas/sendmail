@@ -36,9 +36,6 @@ import os,time
 import textwrap
 from email.mime.text import MIMEText
 
-# Example:
-# echo "Dit is een testbericht via een pipe" | ./sendmail.py --username opnsense@hout.vanvergehaald.nl --mail_subject "Test via pipe" --mail_from opnsense@hout.vanvergehaald.nl --mail_to admin@vanvergehaald.nl --smtp_server mail.vanvergehaald.nl --smtp_port 587
-
 # Parse the commandline arguments.  The password is received via the environment variable MAIL_PASSWORD.
 parser = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter,
                                  description=textwrap.dedent('''\
