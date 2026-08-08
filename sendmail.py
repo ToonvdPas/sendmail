@@ -30,11 +30,11 @@
 import sys
 import argparse
 import smtplib
-import email.mime.text
+from email.utils import formatdate
+from email.mime.text import MIMEText
 import syslog
 import os,time
 import textwrap
-from email.mime.text import MIMEText
 
 # Parse the commandline arguments.  The password is received via the environment variable MAIL_PASSWORD.
 parser = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -76,6 +76,7 @@ if __name__ == "__main__":
 
     # Set some e-mail headers
     msg['Subject'] = args.mail_subject
+    msg['Date'] = formatdate(localtime=True)
     msg['From'] = args.mail_from
     msg['To'] = args.mail_to
 
